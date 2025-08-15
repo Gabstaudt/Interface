@@ -85,6 +85,57 @@ export function AnalysisPage() {
 
   const selectedPatientData = patients.find(p => p.id === selectedPatient);
 
+  async function fileToBase64(file){
+    return new Promise((resolve, reject)=>{
+      const r = new FileReader();
+      r.onload = () => resolve((r.result||'').toString().split(',')[1] || '');
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  const analysis = async (file: File) =>{
+    try{
+      if (!file || !selectedPatient) return;
+
+      setIsAnalyzing(true);
+
+      const b64 = await fileToBase64(file);
+      const res = await fetch("http://127.0.0.1:8000/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: b64 })
+      });
+
+      const data = await res.json();
+
+      if(!res.ok){
+        console.error("Erro na API:", data);
+        setIsAnalyzing(false);
+        return;
+      }
+
+      // setPredictions({
+      //   en: data.prediction_en ?? '—',
+      //   pt: data.prediction_pt ?? '—'
+      // });
+
+      setAnalysisResult({
+        risk: data.prediction_pt,
+        confidence: data.confidence ?? 0,
+        affectedArea: data.affectedArea ?? 0,
+        vascularPattern: data.vascularPattern ?? "—",
+        recommendations: data.recommendations ?? "—",
+        timestamp: data.timestamp ?? new Date().toISOString()
+      });
+
+    }catch (err){
+      console.error(err);
+    }finally {
+      setIsAnalyzing(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -190,7 +241,7 @@ export function AnalysisPage() {
                   Paciente: {selectedPatientData?.name}
                 </p>
                 <Button
-                  onClick={handleAnalyze}
+                  onClick={() => analysis(selectedImage)}
                   disabled={isAnalyzing}
                   className="w-full flex items-center gap-2"
                 >

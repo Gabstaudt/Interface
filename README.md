@@ -1,2 +1,5 @@
-Para rodar o projeto:
+Intale as depedências:
 npm install
+
+Para rodar o projeto:
+npm run dev
