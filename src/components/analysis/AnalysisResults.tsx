@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { AlertTriangle, CheckCircle, Clock, Activity } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { describe } from "node:test";
 
 interface AnalysisResult {
   risk: string;
@@ -62,6 +63,23 @@ export function AnalysisResults({ result, isAnalyzing }: AnalysisResultsProps) {
   const riskInfo = getRiskColor(result.risk);
   const RiskIcon = riskInfo.icon;
 
+  const getDescriptionRisk = (risk: string) => {
+    if (!risk) {return}
+
+    switch (risk) {
+      case "CIN1":
+        return { description: "CIN1" };
+      case "CIN2":
+        return { description: "CIN2" };
+      case "CIN3":
+        return { description: "CIN3" };
+      default:
+        return { description: "Desconhecido" };
+    }
+  };
+
+  const description = getDescriptionRisk(result.risk);
+
   return (
     <div className="space-y-4">
       {/* Resultado Principal */}
@@ -88,7 +106,7 @@ export function AnalysisResults({ result, isAnalyzing }: AnalysisResultsProps) {
           </CardContent>
         </Card>
 
-        <Card>
+        {/* <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Área Afetada</CardTitle>
           </CardHeader>
@@ -99,18 +117,22 @@ export function AnalysisResults({ result, isAnalyzing }: AnalysisResultsProps) {
             </div>
             <Progress value={result.affectedArea} className="h-2" />
           </CardContent>
-        </Card>
+        </Card> */}
 
         <Card>
           <CardContent className="pt-4">
             <div className="space-y-3">
-              <div>
+              {/* <div>
                 <label className="text-sm font-medium text-muted-foreground">Padrão Vascular</label>
                 <p className="text-sm">{result.vascularPattern}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Recomendações</label>
                 <p className="text-sm">{result.recommendations}</p>
+              </div> */}
+              <div>
+                <label className="text-sm font-medium text-muted-foreground">Descrição</label>
+                <p className="text-sm">{description.description}</p>
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Clock className="h-4 w-4" />
